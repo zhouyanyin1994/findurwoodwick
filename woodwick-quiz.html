@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>找到属于你的 Woodwick</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5ede0;--bg2:#ede3d2;--card:#faf5ed;--deep:#2c1a08;--brown:#5a3a1a;
+  --gold:#b8832a;--gold2:#d4a84a;--flame:#c4501a;--smoke:#8a7060;
+  --border:rgba(90,58,26,.15);--border2:rgba(90,58,26,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--deep);font-family:'Noto Serif SC',serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(196,130,50,.08) 0%,transparent 60%),
+             radial-gradient(ellipse 40% 30% at 90% 80%,rgba(196,100,26,.05) 0%,transparent 50%)}
+.wrap{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:0 20px 100px}
+
+/* HEADER */
+.header{text-align:center;padding:52px 0 42px;animation:fadeUp .8s ease both}
+.logo-line{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px}
+.logo-dash{width:32px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.logo-dash.r{background:linear-gradient(90deg,var(--gold),transparent)}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:5px;color:var(--gold);text-transform:uppercase}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,9vw,56px);font-weight:300;font-style:italic;line-height:1.1;color:var(--deep);margin-bottom:14px}
+h1 em{color:var(--gold);font-style:italic}
+.header-sub{font-size:12px;color:var(--smoke);line-height:2;letter-spacing:.5px}
+.flame-wrap{margin-top:20px;display:flex;align-items:flex-end;justify-content:center}
+.candle-svg{width:28px}
+@keyframes flicker{0%,100%{transform:scale(1) translateY(0);opacity:1}40%{transform:scale(.88) translateY(-3px);opacity:.7}70%{transform:scale(.95) translateY(-1px);opacity:.9}}
+.flame-anim{animation:flicker 2.2s ease-in-out infinite;transform-origin:center bottom}
+
+/* PROGRESS */
+.pg-wrap{margin-bottom:28px;opacity:0;transition:opacity .4s}
+.pg-wrap.show{opacity:1}
+.pg-meta{display:flex;justify-content:space-between;margin-bottom:8px}
+.pg-step{font-size:10px;letter-spacing:2px;color:var(--smoke);text-transform:uppercase}
+.pg-num{font-family:'Cormorant Garamond',serif;font-size:13px;color:var(--gold)}
+.pg-track{height:2px;background:var(--border);border-radius:2px;position:relative;overflow:visible}
+.pg-fill{position:absolute;left:0;top:0;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--flame),var(--gold2));transition:width .6s cubic-bezier(.4,0,.2,1)}
+.pg-fill::after{content:'';position:absolute;right:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--gold2);box-shadow:0 0 6px var(--gold)}
+
+/* CARD */
+.qcard{background:var(--card);border:1px solid var(--border2);border-radius:4px;box-shadow:0 2px 20px rgba(90,58,26,.06),0 1px 4px rgba(90,58,26,.04);animation:fadeUp .5s ease both;overflow:hidden}
+.qcard-inner{padding:36px 32px 30px}
+@media(max-width:480px){.qcard-inner{padding:24px 18px 22px}}
+.q-label{font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.q-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.q-text{font-family:'Cormorant Garamond',serif;font-size:clamp(19px,4.2vw,26px);font-weight:300;line-height:1.4;color:var(--deep);margin-bottom:6px}
+.q-sub{font-size:11px;color:var(--smoke);line-height:1.8;margin-bottom:26px}
+.multi-hint{display:inline-block;font-size:10px;letter-spacing:1.5px;color:var(--gold);border:1px solid rgba(184,131,42,.3);padding:3px 10px;margin-bottom:16px;text-transform:uppercase;border-radius:1px}
+
+/* MBTI */
+.mbti-steps{display:grid;gap:10px}
+.mbti-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbti-dim-label{font-size:10px;letter-spacing:2px;color:var(--smoke);text-transform:uppercase;margin-bottom:6px;text-align:center}
+.mbti-opt{cursor:pointer;border:1px solid var(--border2);border-radius:3px;padding:14px 12px;text-align:center;transition:all .2s ease;background:rgba(255,255,255,.5)}
+.mbti-opt:hover{border-color:var(--gold);background:rgba(184,131,42,.06)}
+.mbti-opt.on{border-color:var(--gold);background:rgba(184,131,42,.1)}
+.mbti-letter{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--gold);display:block;margin-bottom:4px}
+.mbti-opt.on .mbti-letter{color:var(--flame)}
+.mbti-word{font-size:11px;color:var(--smoke)}
+.mbti-result{text-align:center;padding:12px;margin-top:4px;border:1px dashed rgba(184,131,42,.4);border-radius:3px;background:rgba(184,131,42,.05)}
+.mbti-result-label{font-size:10px;color:var(--smoke);letter-spacing:2px;text-transform:uppercase}
+.mbti-result-val{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold);font-weight:500;letter-spacing:4px}
+
+/* OPTS */
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:1fr 1fr}
+@media(max-width:440px){.opts.two{grid-template-columns:1fr}}
+.opt{cursor:pointer;border:1px solid var(--border2);border-radius:3px;padding:13px 16px;display:flex;align-items:flex-start;gap:12px;transition:all .2s ease;background:rgba(255,255,255,.5)}
+.opt:hover{border-color:var(--gold);background:rgba(184,131,42,.06);transform:translateY(-1px)}
+.opt.on{border-color:var(--gold);background:rgba(184,131,42,.1)}
+.dot{width:17px;height:17px;flex-shrink:0;margin-top:2px;border:1px solid rgba(184,131,42,.4);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.opt.on .dot{background:var(--gold);border-color:var(--gold)}
+.opt.on .dot::after{content:'';width:5px;height:5px;background:#fff;border-radius:50%}
+.dot.sq{border-radius:2px}
+.opt.on .dot.sq::after{content:'✓';font-size:9px;background:none;color:#fff;font-weight:700;width:auto;height:auto;border-radius:0}
+.opt-title{font-size:13px;color:var(--deep);line-height:1.4}
+.opt-desc{font-size:11px;color:var(--smoke);margin-top:2px;line-height:1.5}
+
+/* SCENT CARDS */
+.scent-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:480px){.scent-grid{grid-template-columns:1fr 1fr}}
+.scent-card{cursor:pointer;border:1px solid var(--border2);border-radius:3px;padding:18px 10px 14px;text-align:center;transition:all .22s ease;position:relative;overflow:hidden;background:rgba(255,255,255,.5)}
+.scent-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .22s}
+.scent-card[data-v="floral"]::before{background:radial-gradient(ellipse at 50% 130%,rgba(210,140,160,.2),transparent 65%)}
+.scent-card[data-v="wood"]::before{background:radial-gradient(ellipse at 50% 130%,rgba(130,85,40,.18),transparent 65%)}
+.scent-card[data-v="herb"]::before{background:radial-gradient(ellipse at 50% 130%,rgba(80,140,90,.16),transparent 65%)}
+.scent-card[data-v="ocean"]::before{background:radial-gradient(ellipse at 50% 130%,rgba(60,120,170,.16),transparent 65%)}
+.scent-card[data-v="warm"]::before{background:radial-gradient(ellipse at 50% 130%,rgba(196,120,50,.18),transparent 65%)}
+.scent-card[data-v="smoke"]::before{background:radial-gradient(ellipse at 50% 130%,rgba(80,60,90,.18),transparent 65%)}
+.scent-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 4px 12px rgba(90,58,26,.08)}
+.scent-card:hover::before,.scent-card.on::before{opacity:1}
+.scent-card.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.scent-card.on::after{content:'✓';position:absolute;top:7px;right:9px;font-size:10px;color:var(--gold);font-family:'Cormorant Garamond',serif;font-weight:700}
+.scent-emoji{font-size:26px;display:block;margin-bottom:8px;line-height:1}
+.scent-name{font-family:'Cormorant Garamond',serif;font-size:13px;color:var(--deep);margin-bottom:4px;line-height:1.3}
+.scent-scene{font-size:10px;color:var(--smoke);line-height:1.6}
+
+/* COLOR CARDS */
+.color-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:480px){.color-grid{grid-template-columns:1fr 1fr}}
+.color-card{cursor:pointer;border:1px solid var(--border2);border-radius:3px;overflow:hidden;transition:all .22s ease;position:relative;background:rgba(255,255,255,.5)}
+.color-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 4px 12px rgba(90,58,26,.1)}
+.color-card.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.cc-check{position:absolute;top:6px;right:7px;width:18px;height:18px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700}
+.cc-swatch{height:60px}
+.cc-label{padding:9px 10px 10px}
+.cc-name{font-size:12px;color:var(--deep);font-weight:500;line-height:1.3}
+.cc-hint{font-size:10px;color:var(--smoke);margin-top:2px}
+
+/* NAV */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--border)}
+.btn{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:12px 28px;border:none;cursor:pointer;transition:all .22s;border-radius:2px}
+.btn-next{background:linear-gradient(135deg,var(--flame),var(--gold2));color:#fff;font-weight:500;box-shadow:0 2px 8px rgba(196,80,26,.2)}
+.btn-next:hover:not(:disabled){opacity:.88;transform:translateY(-1px);box-shadow:0 4px 14px rgba(196,80,26,.3)}
+.btn-next:disabled{opacity:.25;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-back{background:transparent;color:var(--smoke);border:1px solid var(--border2);padding:11px 20px}
+.btn-back:hover{color:var(--brown);border-color:var(--gold)}
+
+/* ─── RESULT ─── */
+.result{animation:fadeUp .7s ease both}
+
+/* PERSONA */
+.persona-wrap{text-align:center;padding:40px 0 32px;border-bottom:1px solid var(--border);margin-bottom:28px}
+.persona-kicker{font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:16px}
+.persona-name{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,7vw,42px);font-weight:300;font-style:italic;color:var(--deep);line-height:1.15;margin-bottom:12px}
+.persona-desc{font-size:12px;color:var(--smoke);line-height:2;max-width:420px;margin:0 auto 16px}
+.persona-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.rtag{font-size:10px;letter-spacing:1px;padding:3px 10px;border:1px solid rgba(184,131,42,.4);color:var(--gold);border-radius:1px}
+
+/* COUPON */
+.coupon-wrap{margin-bottom:32px;border:2px dashed var(--gold2);border-radius:4px;background:linear-gradient(135deg,rgba(184,131,42,.06),rgba(196,80,26,.04));overflow:hidden}
+.coupon-top{background:linear-gradient(135deg,var(--flame),var(--gold2));padding:14px 20px;display:flex;align-items:center;gap:12px}
+.coupon-fire{font-size:20px}
+.coupon-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:500;color:#fff;letter-spacing:1px}
+.coupon-body{padding:18px 20px 20px}
+.coupon-amount-row{display:flex;align-items:baseline;gap:4px;margin-bottom:12px}
+.coupon-amount{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:400;color:var(--flame);line-height:1}
+.coupon-unit{font-size:18px;color:var(--flame);font-family:'Cormorant Garamond',serif}
+.coupon-desc{font-size:12px;color:var(--smoke);line-height:1.9;margin-bottom:16px}
+.coupon-stores{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+@media(max-width:400px){.coupon-stores{grid-template-columns:1fr}}
+.store-tag{text-align:center;padding:10px 6px;border:1px solid var(--border2);border-radius:3px;background:rgba(255,255,255,.6)}
+.store-icon{font-size:16px;display:block;margin-bottom:4px}
+.store-name{font-size:11px;color:var(--deep);font-weight:500}
+.store-sub{font-size:9px;color:var(--smoke);margin-top:2px}
+.coupon-cta{text-align:center;padding:12px;background:rgba(184,131,42,.08);border-radius:2px;border:1px solid rgba(184,131,42,.2)}
+.coupon-cta-text{font-size:12px;color:var(--brown);line-height:1.9;font-weight:500}
+.coupon-expire{text-align:center;font-size:10px;color:var(--smoke);margin-top:10px;letter-spacing:1px}
+
+.sec-head{display:flex;align-items:center;gap:10px;margin:32px 0 14px}
+.sec-label{font-family:'Cormorant Garamond',serif;font-size:10px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+.sec-line{flex:1;height:1px;background:var(--border)}
+
+/* PRODUCT CARD */
+.pcard{border:1px solid var(--border2);border-radius:3px;margin-bottom:12px;background:var(--card);overflow:hidden;box-shadow:0 1px 6px rgba(90,58,26,.04);transition:box-shadow .2s,transform .2s}
+.pcard:hover{box-shadow:0 3px 14px rgba(90,58,26,.09);transform:translateY(-1px)}
+.pcard.star{border-color:var(--gold2)}
+.pcard-stripe{height:4px}
+.pcard-body{padding:18px 20px 20px}
+.pcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pcard-name{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--deep);line-height:1.4;flex:1}
+.pcard-badge{font-size:9px;letter-spacing:1.5px;padding:3px 9px;border:1px solid var(--gold);color:var(--gold);white-space:nowrap;flex-shrink:0;font-family:'Cormorant Garamond',serif;text-transform:uppercase;border-radius:1px}
+.pcard-badge.alt{border-color:var(--border2);color:var(--smoke)}
+.pcard-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.pill{font-size:9px;letter-spacing:.5px;padding:2px 7px;background:rgba(184,131,42,.08);color:var(--gold);border:1px solid rgba(184,131,42,.2);border-radius:1px}
+.pcard-why{font-size:12px;color:var(--brown);margin-top:12px;line-height:1.9;font-style:italic;border-left:2px solid rgba(184,131,42,.3);padding-left:12px}
+.pcard-meta{font-size:10px;color:rgba(184,131,42,.7);margin-top:8px}
+
+.info-box{border:1px solid rgba(184,131,42,.25);border-radius:3px;padding:18px 20px;font-size:12px;color:var(--smoke);line-height:1.9;background:rgba(184,131,42,.04)}
+.info-box strong{color:var(--deep);font-weight:500}
+.crackle-box{border:1px solid rgba(196,80,26,.2);border-radius:3px;padding:18px 20px;font-size:12px;color:var(--smoke);line-height:1.9;background:rgba(196,80,26,.04)}
+
+/* BROWSE ALL */
+.browse-toggle{display:block;width:100%;text-align:center;padding:14px;font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:2px;color:var(--gold);border:1px dashed var(--gold2);border-radius:3px;background:rgba(184,131,42,.04);cursor:pointer;transition:all .22s;margin-top:10px}
+.browse-toggle:hover{background:rgba(184,131,42,.1);border-color:var(--gold)}
+.browse-grid{display:none;margin-top:16px}
+.browse-grid.show{display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:fadeUp .4s ease both}
+@media(max-width:440px){.browse-grid{grid-template-columns:1fr!important}}
+.browse-item{border:1px solid var(--border);border-radius:3px;overflow:hidden;background:var(--card)}
+.browse-stripe{height:3px}
+.browse-body{padding:10px 12px}
+.browse-name{font-family:'Cormorant Garamond',serif;font-size:13px;color:var(--deep);line-height:1.3}
+.browse-meta{font-size:10px;color:var(--smoke);margin-top:3px}
+.browse-pills{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.browse-pills .pill{font-size:8px;padding:1px 5px}
+
+/* SHARE */
+.share-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:2px;color:#fff;background:linear-gradient(135deg,var(--flame),var(--gold2));border:none;border-radius:3px;cursor:pointer;transition:all .22s;margin-top:6px}
+.share-btn:hover{opacity:.88;transform:translateY(-1px)}
+
+.restart-wrap{text-align:center;padding-top:14px}
+.btn-restart{background:transparent;color:var(--smoke);border:1px solid var(--border2);border-radius:2px;font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:12px 28px;cursor:pointer;transition:all .22s}
+.btn-restart:hover{color:var(--brown);border-color:var(--gold)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo-line">
+      <div class="logo-dash"></div>
+      <span class="logo-text">Woodwick · 香氛蜡烛</span>
+      <div class="logo-dash r"></div>
+    </div>
+    <h1>找到属于你的<br><em>Woodwick</em></h1>
+    <p class="header-sub">几个问题，为你点亮专属那支</p>
+    <div class="flame-wrap">
+      <svg class="candle-svg" viewBox="0 0 28 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="flame-anim">
+          <ellipse cx="14" cy="8" rx="4" ry="6" fill="url(#fg1)" opacity=".9"/>
+          <ellipse cx="14" cy="9" rx="2.5" ry="4" fill="url(#fg2)"/>
+          <defs>
+            <radialGradient id="fg1" cx="50%" cy="60%"><stop offset="0%" stop-color="#f5d060"/><stop offset="100%" stop-color="#e05020" stop-opacity="0"/></radialGradient>
+            <radialGradient id="fg2" cx="50%" cy="60%"><stop offset="0%" stop-color="#fff8d0"/><stop offset="100%" stop-color="#e08030" stop-opacity="0"/></radialGradient>
+          </defs>
+        </g>
+        <line x1="14" y1="14" x2="14" y2="18" stroke="#8a7060" stroke-width="1.2"/>
+        <rect x="6" y="18" width="16" height="34" rx="2" fill="url(#cg)"/>
+        <rect x="6" y="18" width="16" height="3" rx="1" fill="rgba(255,255,255,.15)"/>
+        <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#d4a04a"/><stop offset="40%" stop-color="#e8c870"/><stop offset="100%" stop-color="#b87828"/></linearGradient></defs>
+      </svg>
+    </div>
+  </div>
+
+  <div class="pg-wrap" id="pgWrap">
+    <div class="pg-meta">
+      <span class="pg-step">Progress</span>
+      <span class="pg-num" id="pgNum">1 / 7</span>
+    </div>
+    <div class="pg-track"><div class="pg-fill" id="pgFill" style="width:0%"></div></div>
+  </div>
+
+  <div id="quizArea"></div>
+  <div id="resultArea"></div>
+</div>
+
+<script>
+// ── PERSONA SYSTEM ───────────────────────────────────────
+const PERSONAS = {
+  floral:  {name:'晨雾采花人', desc:'敏感细腻，喜欢被美好事物包围，生活里有仪式感。对情绪有很强的感知力，容易被细节打动。'},
+  wood:    {name:'深林归隐者', desc:'稳重内敛，不追逐热闹，把自己安置在有质感的事物里。对品质有自己的判断，不随大流。'},
+  ocean:   {name:'离岸候鸟',   desc:'向往自由和开阔，对日常生活容易感到局促。需要一个出口，哪怕只是一缕海风的气息。'},
+  warm:    {name:'琥珀守夜人', desc:'重视亲密感，喜欢把生活过得温热。擅长创造让人放松的氛围，在家里的时候最像自己。'},
+  herb:    {name:'薄雾疗愈师', desc:'注重内在状态，需要安静来恢复。会主动给自己设置减压的仪式，对身体和情绪都有觉知。'},
+  smoke:   {name:'暗夜炼金师', desc:'有强烈的自我意识，不需要被理解。欣赏复杂和深邃，对平庸的东西提不起兴趣。'},
+};
+const COMBO_PERSONAS = {
+  'floral+herb':  {name:'雨后植物学家', desc:'感性与理性并存，有点浪漫但不失落地。喜欢自然又不排斥精致，是那种懂生活的人。'},
+  'ocean+warm':   {name:'黄昏海岸人',   desc:'向往自由但恋家，既想出走又舍不得熟悉的温度。情感细腻，对时间流逝有感触。'},
+  'wood+smoke':   {name:'深夜图书馆主', desc:'独立又有深度，和自己相处得很好。有品位但不炫耀，觉得最好的东西不需要解释。'},
+};
+
+function getPersona(scents){
+  if(!scents||!scents.length) return PERSONAS.warm;
+  const pairs=['floral+herb','ocean+warm','wood+smoke'];
+  for(const p of pairs){
+    const [a,b]=p.split('+');
+    if(scents.includes(a)&&scents.includes(b)) return COMBO_PERSONAS[p];
+  }
+  return PERSONAS[scents[0]]||PERSONAS.warm;
+}
+
+// ── PRODUCT DB (32 SKU, merged two stores) ───────────────
+const DB = [
+  // === 小瓶 138元 ===
+  {name:'海岸落日',size:'小瓶',scents:['ocean','floral'],colorKey:'pink',vibes:['energy','romance'],
+   mbtiTags:['SP','NF'],ages:['18','25','35'],purposes:['self','close'],
+   spaces:['bedroom','bath'],crackle:['no','heard'],salesW:2.0,
+   scentTags:['海洋','落日花香'],stripe:'linear-gradient(90deg,#c46a70,#e08898,#f0b0b8)',
+   meta:'小瓶 85g · ¥138',
+   why:a=>{if(a.scent?.includes('ocean'))return'你选了海边——海岸落日是那种太阳快下山的时候，花香和海盐混在一起的温度，不是白天的炽热，是傍晚的余温。';return'粉珊瑚色的小瓶，海洋花香的组合，温柔但不甜腻。放在床头，睡前点一会儿。';}},
+  {name:'鼠尾草海草',size:'小瓶',scents:['herb','ocean'],colorKey:'green',vibes:['natural','calm','focus'],
+   mbtiTags:['SP','I'],ages:['18','25','35'],purposes:['self','unsure'],
+   spaces:['office','bath'],crackle:['no','heard'],salesW:1.5,
+   scentTags:['鼠尾草','海草','矿物'],stripe:'linear-gradient(90deg,#4a6858,#6a8870,#8aaa90)',
+   meta:'小瓶 85g · ¥138',
+   why:a=>{if(a.space?.[0]==='office')return'办公室放一支鼠尾草海草，清新但不刺激，海洋矿物的底调让空气变干净。';return'灰绿色，鼠尾草和海草的组合，闻起来有点空旷，像站在海边的草地上。';}},
+  {name:'薰衣草雪松',size:'小瓶',scents:['herb','wood'],colorKey:'purple',vibes:['calm','natural'],
+   mbtiTags:['I','SJ'],ages:['25','35','50'],purposes:['self','unsure'],
+   spaces:['bedroom','bath','office'],crackle:['no','heard'],salesW:2.9,
+   scentTags:['薰衣草','雪松'],stripe:'linear-gradient(90deg,#7a6a9a,#a090c0,#c0b0d8)',
+   meta:'小瓶 85g · ¥138',
+   why:a=>{if(a.purpose?.[0]==='unsure')return'不确定对方喜好？薰衣草雪松最保险——没人拒绝薰衣草，雪松让它不那么刻板。';return'入门Woodwick的经典选择，灰紫小瓶，放浴室或床头都合适。';}},
+  {name:'白茶茉莉',size:'小瓶',scents:['floral'],colorKey:'white',vibes:['calm','romance','luxury'],
+   mbtiTags:['NF','I','SJ'],ages:['18','25','35'],purposes:['self','close','unsure'],
+   spaces:['bedroom','bath','office'],crackle:['no','heard'],salesW:2.1,
+   scentTags:['白茶','茉莉'],stripe:'linear-gradient(90deg,#e8f0e0,#f5f5f0,#fff)',
+   meta:'小瓶 85g · ¥138',
+   why:a=>{if(a.purpose?.[0]==='unsure')return'送礼不确定口味？白茶茉莉最不容易出错，清爽不腻，几乎没有人不喜欢。';return'白茶清透，茉莉雅致，是入门尝香的好选择。';}},
+  {name:'玫瑰木',size:'小瓶',scents:['floral','wood'],colorKey:'pink',vibes:['romance','luxury','calm'],
+   mbtiTags:['NF','I'],ages:['25','35'],purposes:['self','close'],
+   spaces:['bedroom','bath'],crackle:['no','heard'],salesW:1.1,
+   scentTags:['玫瑰','木质'],stripe:'linear-gradient(90deg,#b06878,#d08898,#e8b8c0)',
+   meta:'小瓶 85g · ¥138',
+   why:a=>{if(a.purpose?.[0]==='close')return'送亲密的人，玫瑰木很有心意——不是大众玫瑰香，木质底让玫瑰更成熟。';return'玫瑰粉色的蜡，花与木的叠加，不甜腻，适合卧室。';}},
+  {name:'亚麻',size:'小瓶',scents:['herb','floral'],colorKey:'white',vibes:['calm','natural'],
+   mbtiTags:['I','SJ'],ages:['25','35','50'],purposes:['self'],
+   spaces:['bedroom','office'],crackle:['no','heard'],salesW:0.8,
+   scentTags:['亚麻','清新'],stripe:'linear-gradient(90deg,#e0dcd0,#f0ece0,#f8f5ee)',
+   meta:'小瓶 85g · ¥138',
+   why:a=>'奶白色，亚麻的香气干净安静，像刚洗好晒过的床单。不抢注意力，但会让空间变舒服。'},
+  {name:'炉边谈情',size:'小瓶',scents:['warm','wood'],colorKey:'white',vibes:['romance','calm','luxury'],
+   mbtiTags:['NF','I','SJ'],ages:['25','35'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['no','heard'],salesW:3.2,
+   scentTags:['琥珀','暖木','麝香'],stripe:'linear-gradient(90deg,#c49050,#ddb870,#e8d090)',
+   meta:'小瓶 85g · ¥138',
+   why:a=>{if(a.vibes?.includes('romance'))return'炉边谈情这个名字已经说明一切了。琥珀和麝香自带亲密感，适合两个人的夜晚。';return'米棕色，琥珀和麝香的包裹感——点上之后空间会变柔软。';}},
+  // === 中瓶 238元 ===
+  {name:'阳光薄雾',size:'中瓶',scents:['warm','floral'],colorKey:'white',vibes:['energy','romance','calm'],
+   mbtiTags:['E','NF'],ages:['18','25','35'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['heard','no'],salesW:2.0,
+   scentTags:['阳光','花香','暖调'],stripe:'linear-gradient(90deg,#e8c870,#f0d890,#f8e8a8)',
+   meta:'中瓶 275g · ¥238',
+   why:a=>'奶黄色的蜡，阳光和花香的暖调组合。像冬天下午三点阳光照进来的那种温度。'},
+  {name:'薰衣草水疗',size:'中瓶',scents:['herb'],colorKey:'purple',vibes:['calm','natural'],
+   mbtiTags:['I','SJ','NF'],ages:['25','35','50'],purposes:['self','close'],
+   spaces:['bedroom','bath'],crackle:['heard','no'],salesW:0.9,
+   scentTags:['薰衣草','尤加利','草本'],stripe:'linear-gradient(90deg,#7a6a9a,#a090c0,#c0b0d8)',
+   meta:'中瓶 275g · ¥238',
+   why:a=>'薰衣草加尤加利，浴室里点上会觉得自己在spa。灰紫色，睡前点很合适。'},
+  {name:'温暖树林',size:'中瓶',scents:['wood','warm'],colorKey:'layered',vibes:['calm','natural','focus'],
+   mbtiTags:['SJ','I'],ages:['25','35','50'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['heard','no'],salesW:3.3,
+   scentTags:['红木','檀香','琥珀'],stripe:'linear-gradient(90deg,#5a3a1a,#8b6a3a,#c4a060)',
+   meta:'中瓶 275g · ¥238',
+   why:a=>{if(a.scent?.includes('wood'))return'你选了傍晚森林——温暖树林就是把那个画面装进瓶子里。红木在前，檀香在后，琥珀把两者黏合，越烧越沉。';return'棕金色三层，从红木到琥珀，冬天点上之后房间有种说不清的重量感。';}},
+  {name:'夜傍篝火',size:'中瓶',scents:['smoke','wood'],colorKey:'dark',vibes:['luxury','focus'],
+   mbtiTags:['NT','I'],ages:['25','35'],purposes:['self','close'],
+   spaces:['living','bedroom'],crackle:['heard','no'],salesW:0.5,
+   scentTags:['烟熏','木质','篝火'],stripe:'linear-gradient(90deg,#1a1210,#2a1a14,#3a2a20)',
+   meta:'中瓶 275g · ¥238',
+   why:a=>'深灰黑色，烟熏和木质的组合，像野外篝火燃尽后的余温。安静但有力量。'},
+  {name:'炉边谈情',size:'中瓶',scents:['warm','wood'],colorKey:'white',vibes:['romance','calm','luxury'],
+   mbtiTags:['NF','I','SJ'],ages:['25','35'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['heard','no'],salesW:3.2,
+   scentTags:['琥珀','暖木','麝香'],stripe:'linear-gradient(90deg,#c49050,#ddb870,#e8d090)',
+   meta:'中瓶 275g · ¥238',
+   why:a=>'中瓶版本的炉边谈情，琥珀和麝香的包裹感更持久，适合卧室或客厅长时间点。'},
+  {name:'冬日花环',size:'中瓶',scents:['herb','floral'],colorKey:'layered',vibes:['romance','calm'],
+   mbtiTags:['NF','SJ'],ages:['18','25','35'],purposes:['self','close','unsure'],
+   spaces:['bedroom','living'],crackle:['heard','no'],salesW:2.5,
+   scentTags:['红莓','冷杉','白柚木'],stripe:'linear-gradient(90deg,#c04040,#4a8a4a,#f0e0d0)',
+   meta:'中瓶 275g · ¥238',
+   why:a=>'红白绿三层，节日配色。红莓开头，冷杉中段，白柚木收尾——颜值和香气都有仪式感。'},
+  {name:'海岸线',size:'中瓶',scents:['ocean','herb'],colorKey:'layered',vibes:['energy','natural'],
+   mbtiTags:['SP','E'],ages:['18','25','35'],purposes:['self','unsure'],
+   spaces:['office','bedroom'],crackle:['heard','no'],salesW:1.3,
+   scentTags:['海洋','鼠尾草','海盐'],stripe:'linear-gradient(90deg,#2a6b8a,#4a9bb5,#7eccd4)',
+   meta:'中瓶 275g · ¥238',
+   why:a=>'蓝绿三层，海洋和草本的交汇。性价比不错，适合日常点或者先感受海洋香系。'},
+  {name:'风暴柚木',size:'中瓶',scents:['smoke','wood','ocean'],colorKey:'layered',vibes:['luxury','focus'],
+   mbtiTags:['NT','SP'],ages:['25','35'],purposes:['self','close'],
+   spaces:['living','bedroom'],crackle:['heard','no'],salesW:1.8,
+   scentTags:['暴风雨','沙木','白柚木'],stripe:'linear-gradient(90deg,#3a5a6a,#5a7a8a,#8aaab0)',
+   meta:'中瓶 275g · ¥238',
+   why:a=>'蓝灰三层，像暴风雨过后的海岸，带着木质和潮湿的气息。深沉但清冽。'},
+  // === 大瓶 358元 ===
+  {name:'薰衣草水疗',size:'大瓶',scents:['herb'],colorKey:'purple',vibes:['calm','natural'],
+   mbtiTags:['I','SJ','NF'],ages:['25','35','50'],purposes:['self','close'],
+   spaces:['living','bedroom'],crackle:['heard','no'],salesW:0.7,
+   scentTags:['薰衣草','尤加利'],stripe:'linear-gradient(90deg,#7a6a9a,#a090c0,#c0b0d8)',
+   meta:'大瓶 610g · ¥358',
+   why:a=>'大瓶版本，扩香效果更强，适合客厅等大空间。薰衣草和尤加利把整个空间包住。'},
+  {name:'香茅百合',size:'大瓶',scents:['floral','herb'],colorKey:'white',vibes:['energy','natural'],
+   mbtiTags:['NF','E'],ages:['18','25','35'],purposes:['self','close'],
+   spaces:['living','bedroom'],crackle:['heard','no'],salesW:0.5,
+   scentTags:['香茅','百合'],stripe:'linear-gradient(90deg,#d8e0c0,#e8ecd0,#f5f0e0)',
+   meta:'大瓶 610g · ¥358',
+   why:a=>'香茅清新提神，百合优雅平衡——大瓶适合夏天在客厅长时间点，自然不闷。'},
+  // === 壁炉 408元 ===
+  {name:'阳光薄雾',size:'壁炉',scents:['warm','floral'],colorKey:'white',vibes:['energy','romance','calm'],
+   mbtiTags:['E','NF'],ages:['18','25','35'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['yes','heard'],salesW:2.0,
+   scentTags:['阳光','花香','暖调'],stripe:'linear-gradient(90deg,#e8c870,#f0d890,#f8e8a8)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'壁炉版本的阳光薄雾，噼啪声配上暖阳花香，像在壁炉前晒太阳。'},
+  {name:'紫晶天空',size:'壁炉',scents:['warm','smoke'],colorKey:'layered',vibes:['luxury','romance'],
+   mbtiTags:['NF','NT'],ages:['25','35'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['yes','heard'],salesW:10.0,
+   scentTags:['琥珀暖香','烟熏茉莉','檀香绒面'],stripe:'linear-gradient(90deg,#6b4f8a,#9b7bb5,#c4a0d4)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>{
+     if(a.scent?.includes('smoke'))return'你喜欢深夜独处的气息——紫晶天空就是那种夜晚的味道，烟熏茉莉和琥珀混在一起，点燃后整个房间安静下来。';
+     if(a.scent?.includes('warm'))return'你选了午后的包裹感，紫晶天空的琥珀和绒面檀香恰好就是这种质地，暖的，有重量感。';
+     return'三层紫色渐变，烟熏与琥珀交织。我们卖得最好的一款，点上之后不想熄灭。';}},
+  {name:'香草海盐',size:'壁炉',scents:['warm','ocean'],colorKey:'white',vibes:['calm','romance'],
+   mbtiTags:['NF','E'],ages:['18','25','35'],purposes:['self','close','unsure'],
+   spaces:['bedroom','bath'],crackle:['yes','heard'],salesW:1.5,
+   scentTags:['香草','海盐'],stripe:'linear-gradient(90deg,#c8b0a0,#dcc8b8,#e8dcd0)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'米沙色，香草的甜和海盐的咸混在一起——意外地治愈，像在海边吃冰淇淋。'},
+  {name:'宁静隐居',size:'壁炉',scents:['herb','floral'],colorKey:'purple',vibes:['calm','natural'],
+   mbtiTags:['I','SJ'],ages:['25','35','50'],purposes:['self','close'],
+   spaces:['bedroom','office'],crackle:['yes','heard'],salesW:1.0,
+   scentTags:['薰衣草','草本','花香'],stripe:'linear-gradient(90deg,#5a5a8a,#7a7ab0,#a0a0d0)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'紫蓝色三层，薰衣草和草本的安静组合。名字已经说明一切——适合想要彻底放松的时候。'},
+  {name:'薰衣草水疗',size:'壁炉',scents:['herb'],colorKey:'purple',vibes:['calm','natural'],
+   mbtiTags:['I','SJ','NF'],ages:['25','35','50'],purposes:['self','close'],
+   spaces:['living','bedroom'],crackle:['yes','heard'],salesW:0.7,
+   scentTags:['薰衣草','尤加利'],stripe:'linear-gradient(90deg,#7a6a9a,#a090c0,#c0b0d8)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'壁炉版薰衣草水疗，噼啪声加上薰衣草，放松翻倍。'},
+  {name:'海岛度假',size:'壁炉',scents:['ocean','warm'],colorKey:'layered',vibes:['energy','romance'],
+   mbtiTags:['SP','E','NF'],ages:['18','25','35'],purposes:['self','close'],
+   spaces:['living','bath'],crackle:['yes','heard'],salesW:3.2,
+   scentTags:['热带果香','椰子','海风'],stripe:'linear-gradient(90deg,#c46a2a,#e8964a,#f5c070)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>{if(a.scent?.includes('ocean'))return'你选了海边——海岛度假就是最直接的海洋暖香，椰子裹着热带果香，点上会想订机票。';return'橙珊瑚三层，椰子和海风的组合。是那种让人想出走的香。';}},
+  {name:'香柚花开',size:'壁炉',scents:['floral','ocean'],colorKey:'white',vibes:['energy','natural'],
+   mbtiTags:['NF','E'],ages:['18','25','35'],purposes:['self','close','unsure'],
+   spaces:['living','bedroom'],crackle:['yes','heard'],salesW:1.0,
+   scentTags:['柚子','花香'],stripe:'linear-gradient(90deg,#e8b850,#f0c870,#f8d890)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'柚子的清新配花香的优雅，适合春夏点。香气明亮不沉闷，客厅卧室都适合。'},
+  {name:'温暖树林',size:'壁炉',scents:['wood','warm'],colorKey:'layered',vibes:['calm','natural','focus'],
+   mbtiTags:['SJ','I'],ages:['25','35','50'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['yes','heard'],salesW:3.3,
+   scentTags:['红木','檀香','琥珀'],stripe:'linear-gradient(90deg,#5a3a1a,#8b6a3a,#c4a060)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'壁炉版温暖树林，噼啪声配上红木和琥珀，冬天的完美搭档。'},
+  {name:'神秘海域',size:'壁炉',scents:['smoke','wood'],colorKey:'dark',vibes:['luxury','romance'],
+   mbtiTags:['NT','NF','I'],ages:['25','35'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['yes','heard'],salesW:2.0,
+   scentTags:['烟熏木质','深邃暗香'],stripe:'linear-gradient(90deg,#0a0808,#1a1210,#2e2018)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>{if(a.scent?.includes('smoke'))return'你喜欢深夜独处的气息——神秘海域就是那个状态最准确的香气，极深的墨色，像某种结界。';return'极深墨色，烟熏和深沉木质。喜欢的人会非常喜欢。';}},
+  {name:'白色柚木',size:'壁炉',scents:['wood'],colorKey:'white',vibes:['luxury','focus','calm'],
+   mbtiTags:['SJ','NT'],ages:['25','35','50'],purposes:['self','close','biz'],
+   spaces:['bedroom','office'],crackle:['yes','heard'],salesW:5.2,
+   scentTags:['冷杉','檀香','橡木'],stripe:'linear-gradient(90deg,#d8d0c0,#eee8d8,#f5f0e8)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>{if(a.purpose?.[0]==='biz')return'送商务礼物，白色柚木是安全又高级的选择——冷杉和橡木的气息有品位，壁炉款有重量感。';return'象牙白的蜡，冷杉和橡木的香气，极简但不冷漠。';}},
+  {name:'白茶茉莉',size:'壁炉',scents:['floral'],colorKey:'white',vibes:['calm','romance','luxury'],
+   mbtiTags:['NF','I'],ages:['18','25','35'],purposes:['self','close','unsure'],
+   spaces:['bedroom','living'],crackle:['yes','heard'],salesW:4.0,
+   scentTags:['白茶','茉莉'],stripe:'linear-gradient(90deg,#e8f0e0,#f5f5f0,#fff)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'壁炉版白茶茉莉，噼啪声配上清透的白茶茉莉，是送礼的好选择。'},
+  {name:'蓝色海洋',size:'壁炉',scents:['ocean','herb'],colorKey:'layered',vibes:['energy','natural','focus'],
+   mbtiTags:['SP','E','NT'],ages:['18','25','35'],purposes:['self','close','unsure'],
+   spaces:['living','office'],crackle:['yes','heard'],salesW:3.4,
+   scentTags:['海洋矿物','鼠尾草','柑橘'],stripe:'linear-gradient(90deg,#1a3a6b,#2a5a9b,#4a8acc)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>{if(a.space?.[0]==='office')return'办公室放蓝色海洋——柑橘和鼠尾草让思路变清晰，是开阔的那种清醒。';return'深蓝三层，柑橘开头鼠尾草收尾，比一般海洋香多一点复杂度。';}},
+  {name:'冬日花环',size:'壁炉',scents:['herb','floral'],colorKey:'layered',vibes:['romance','calm'],
+   mbtiTags:['NF','SJ'],ages:['25','35'],purposes:['self','close'],
+   spaces:['bedroom','living'],crackle:['yes','heard'],salesW:3.1,
+   scentTags:['红莓','冷杉','白柚木'],stripe:'linear-gradient(90deg,#c04040,#4a8a4a,#f0e0d0)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'壁炉版冬日花环，红绿白三层节日配色，噼啪声加上草本花香的仪式感。'},
+  {name:'薰衣草雪松',size:'壁炉',scents:['herb','wood'],colorKey:'purple',vibes:['calm','natural','focus'],
+   mbtiTags:['I','SJ'],ages:['25','35','50'],purposes:['self','close'],
+   spaces:['bedroom','bath'],crackle:['yes','heard'],salesW:3.6,
+   scentTags:['薰衣草','雪松'],stripe:'linear-gradient(90deg,#7a6a9a,#a090c0,#c0b0d8)',
+   meta:'壁炉 453g · ¥408',
+   why:a=>'壁炉版薰衣草雪松，扩香更强，噼啪声配上薰衣草雪松的安静，很适合卧室。'},
+];
+
+// ── SCORING ──────────────────────────────────────────────
+const W={scent:3,color:2,vibe:2,purpose:2,space:1,age:1,mbti:0.5,crackle:1};
+const FLOOR=0.5, SALES_R=0.2, MAX_SW=10;
+
+function getMbtiGroups(v){
+  if(!v) return [];
+  const g=[];
+  if(['INTJ','INTP','ENTJ','ENTP'].includes(v)) g.push('NT');
+  if(['INFJ','INFP','ENFJ','ENFP'].includes(v)) g.push('NF');
+  if(['ISTJ','ISFJ','ESTJ','ESFJ'].includes(v)) g.push('SJ');
+  if(['ISTP','ISFP','ESTP','ESFP'].includes(v)) g.push('SP');
+  if(v[0]==='E') g.push('E'); if(v[0]==='I') g.push('I');
+  return g;
+}
+
+function scoreP(p, ans){
+  let s=FLOOR;
+  (ans.scent||[]).forEach(x=>{ if(p.scents.includes(x)) s+=W.scent; });
+  (ans.color||[]).forEach(x=>{ if(p.colorKey===x) s+=W.color; });
+  (ans.vibe||[]).forEach(x=>{ if(p.vibes&&p.vibes.includes(x)) s+=W.vibe; });
+  if(p.purposes.includes(ans.purpose?.[0])) s+=W.purpose;
+  if(p.spaces.includes(ans.space?.[0])) s+=W.space;
+  if(p.ages.includes(ans.age?.[0])) s+=W.age;
+  getMbtiGroups(ans.mbti?.[0]).forEach(g=>{ if(p.mbtiTags.includes(g)) s+=W.mbti; });
+  if(p.crackle&&p.crackle.includes(ans.crackle?.[0])) s+=W.crackle;
+  const salesScore=(p.salesW/MAX_SW)*2;
+  return s*(1-SALES_R)+salesScore*SALES_R*10;
+}
+
+// ── STATE ────────────────────────────────────────────────
+let cur=0, ans={}, sel=[], mbtiDims={EI:'',SN:'',TF:'',JP:''};
+const TOTAL=7;
+const pgWrap=document.getElementById('pgWrap');
+const pgNum=document.getElementById('pgNum');
+const pgFill=document.getElementById('pgFill');
+const quizArea=document.getElementById('quizArea');
+const resArea=document.getElementById('resultArea');
+
+function renderQ(){
+  resArea.innerHTML=''; quizArea.style.display=''; pgWrap.classList.add('show');
+  pgNum.textContent=`${cur+1} / ${TOTAL}`;
+  pgFill.style.width=Math.round((cur/TOTAL)*100)+'%';
+  sel=ans[['scent','color','mbti','age','purpose','space','crackle'][cur]]||[];
+  if(cur===2) mbtiDims=ans.mbtiDims||{EI:'',SN:'',TF:'',JP:''};
+  const html=[buildScent,buildColor,buildMbti,buildAge,buildPurpose,buildSpace,buildCrackle][cur]();
+  quizArea.innerHTML=`<div class="qcard"><div class="qcard-inner">${html}</div></div>`;
+  attachHandlers();
+}
+
+function nav(disabled,last){
+  return `<div class="nav">
+    ${cur>0?`<button class="btn btn-back" id="btnBack">← 返回</button>`:'<span></span>'}
+    <button class="btn btn-next" id="btnNext" ${disabled?'disabled':''}>${last?'查看我的推荐 →':'继续 →'}</button>
+  </div>`;
+}
+
+function buildScent(){
+  const opts=[
+    {v:'floral',e:'🌸',n:'花园清晨', s:'露水还没散，茉莉和白茶漂在空气里'},
+    {v:'wood',  e:'🌲',n:'傍晚森林', s:'踩着松针往深处走，木香混着泥土'},
+    {v:'ocean', e:'🌊',n:'海边度假', s:'风里有点咸，阳光晒热了礁石'},
+    {v:'warm',  e:'☕',n:'周末午后', s:'窝在沙发上，咖啡和琥珀的包裹感'},
+    {v:'herb',  e:'🌿',n:'泡完澡之后',s:'薰衣草和海草还留在蒸汽里'},
+    {v:'smoke', e:'🌑',n:'深夜独处', s:'有点神秘，有点暗，属于自己的时间'},
+  ];
+  return `<div class="q-label">Question 01</div>
+  <div class="q-text">如果可以选一个瞬间，你想被什么样的气息包围？</div>
+  <div class="q-sub">可多选，最多 3 个</div>
+  <div class="multi-hint">多选 · 最多 3 项</div>
+  <div class="scent-grid" id="opts">
+    ${opts.map(o=>`<div class="scent-card ${sel.includes(o.v)?'on':''}" data-v="${o.v}">
+      <span class="scent-emoji">${o.e}</span>
+      <div class="scent-name">${o.n}</div>
+      <div class="scent-scene">${o.s}</div>
+    </div>`).join('')}
+  </div>${nav(sel.length===0,false)}`;
+}
+
+function buildColor(){
+  const opts=[
+    {v:'layered',n:'🌈 分层马卡龙',h:'三色渐变，颜值最高',g:'linear-gradient(135deg,#6b4f8a,#4a9bb5,#e8964a)'},
+    {v:'white',  n:'🤍 纯净白系',  h:'简约通透，极简质感',g:'linear-gradient(135deg,#d8d0c0,#eee8d8,#f5f0e8)'},
+    {v:'purple', n:'💜 薰衣草紫',  h:'柔和淡雅，疗愈感',  g:'linear-gradient(135deg,#7a6a9a,#a090c0,#c0b0d8)'},
+    {v:'green',  n:'🌿 自然灰绿',  h:'低调清新，自然感',  g:'linear-gradient(135deg,#4a6858,#6a8870,#8aaa90)'},
+    {v:'pink',   n:'🌹 玫瑰粉',    h:'温柔浪漫，少女感',  g:'linear-gradient(135deg,#b06878,#d08898,#e8b8c0)'},
+    {v:'dark',   n:'🖤 低调奢华',  h:'深色高级感，个性',  g:'linear-gradient(135deg,#1a1210,#3a2810,#5a3a18)'},
+  ];
+  return `<div class="q-label">Question 02</div>
+  <div class="q-text">你更喜欢哪种视觉风格？</div>
+  <div class="q-sub">可多选，最多 2 个</div>
+  <div class="multi-hint">多选 · 最多 2 项</div>
+  <div class="color-grid" id="opts">
+    ${opts.map(o=>`<div class="color-card ${sel.includes(o.v)?'on':''}" data-v="${o.v}">
+      ${sel.includes(o.v)?'<div class="cc-check">✓</div>':''}
+      <div class="cc-swatch" style="background:${o.g}"></div>
+      <div class="cc-label"><div class="cc-name">${o.n}</div><div class="cc-hint">${o.h}</div></div>
+    </div>`).join('')}
+  </div>${nav(sel.length===0,false)}`;
+}
+
+function buildMbti(){
+  const dims=[
+    {key:'EI',a:{v:'E',l:'E',w:'外向'},b:{v:'I',l:'I',w:'内向'}},
+    {key:'SN',a:{v:'S',l:'S',w:'现实'},b:{v:'N',l:'N',w:'直觉'}},
+    {key:'TF',a:{v:'T',l:'T',w:'理性'},b:{v:'F',l:'F',w:'感性'}},
+    {key:'JP',a:{v:'J',l:'J',w:'计划'},b:{v:'P',l:'P',w:'灵活'}},
+  ];
+  const r=(mbtiDims.EI||'?')+(mbtiDims.SN||'?')+(mbtiDims.TF||'?')+(mbtiDims.JP||'?');
+  const done=!r.includes('?');
+  return `<div class="q-label">Question 03</div>
+  <div class="q-text">你的 MBTI 倾向？</div>
+  <div class="q-sub">每个维度选一个，自动组合出你的类型</div>
+  <div class="mbti-steps" id="mbtiSteps">
+    ${dims.map(d=>`<div>
+      <div class="mbti-dim-label">${d.key[0]} vs ${d.key[1]}</div>
+      <div class="mbti-pair">
+        <div class="mbti-opt ${mbtiDims[d.key]===d.a.v?'on':''}" data-dim="${d.key}" data-val="${d.a.v}">
+          <span class="mbti-letter">${d.a.l}</span><span class="mbti-word">${d.a.w}</span>
+        </div>
+        <div class="mbti-opt ${mbtiDims[d.key]===d.b.v?'on':''}" data-dim="${d.key}" data-val="${d.b.v}">
+          <span class="mbti-letter">${d.b.l}</span><span class="mbti-word">${d.b.w}</span>
+        </div>
+      </div>
+    </div>`).join('')}
+    <div class="mbti-result">
+      <div class="mbti-result-label">你的类型</div>
+      <div class="mbti-result-val" id="mbtiVal">${r}</div>
+    </div>
+  </div>${nav(!done,false)}`;
+}
+
+function buildStd(label,text,sub,opts,cols=2){
+  return `<div class="q-label">${label}</div>
+  <div class="q-text">${text}</div>
+  <div class="q-sub">${sub}</div>
+  <div class="opts${cols===2?' two':''}" id="opts">
+    ${opts.map(o=>`<div class="opt ${sel.includes(o.v)?'on':''}" data-v="${o.v}">
+      <div class="dot"></div>
+      <div><div class="opt-title">${o.t}</div>${o.d?`<div class="opt-desc">${o.d}</div>`:''}</div>
+    </div>`).join('')}
+  </div>${nav(sel.length===0,cur===TOTAL-1)}`;
+}
+
+function buildAge(){ return buildStd('Question 04','你（或收礼者）的年龄段？','帮助我们了解香气偏好的底色',[
+  {v:'u18',t:'18 岁以下',d:'清新活泼'},{v:'18',t:'18 — 25 岁',d:'时髦个性'},
+  {v:'25',t:'25 — 35 岁',d:'有品位，质感生活'},{v:'35',t:'35 — 50 岁',d:'成熟稳重'},
+  {v:'50',t:'50 岁以上',d:'偏爱经典沉稳'}]); }
+
+function buildPurpose(){ return buildStd('Question 05','这支蜡烛是……','送礼或自用，推荐策略会有所不同',[
+  {v:'self',t:'🪞 自留',d:'给自己的生活仪式感'},{v:'close',t:'🎁 送亲密的人',d:'家人、伴侣、好友'},
+  {v:'biz',t:'💼 商务/伴手礼',d:'客户、同事、合作伙伴'},{v:'unsure',t:'🎀 送礼但不确定偏好',d:'不太熟悉对方喜好'}]); }
+
+function buildSpace(){ return buildStd('Question 06','主要使用场景是？','空间大小会影响容量建议',[
+  {v:'bedroom',t:'🛏 卧室 / 书房',d:'小空间，沉浸感'},{v:'living',t:'🛋 客厅 / 餐厅',d:'中大空间，营造氛围'},
+  {v:'bath',t:'🛁 浴室 / 玄关',d:'短时点燃，快速扩香'},{v:'office',t:'💻 办公室',d:'提神减压，不宜过浓'}]); }
+
+function buildCrackle(){ return buildStd('Question 07','你知道 Woodwick 燃烧时会发出噼啪声吗？','Woodwick 独有木芯设计，燃烧时如同壁炉声',[
+  {v:'yes',t:'🔥 知道，就是冲这个来的',d:'壁炉噼啪声是我最想要的'},
+  {v:'heard',t:'👂 听说过，很想体验',d:'好奇这种氛围感'},
+  {v:'no',t:'✨ 第一次听说，好有意思',d:'这下更想试试了'}],1); }
+
+function attachHandlers(){
+  const qid=['scent','color','mbti','age','purpose','space','crackle'][cur];
+  if(cur===0){
+    document.getElementById('opts').addEventListener('click',e=>{
+      const el=e.target.closest('[data-v]'); if(!el)return;
+      const v=el.dataset.v;
+      if(sel.includes(v)){sel=sel.filter(x=>x!==v);el.classList.remove('on');}
+      else if(sel.length<3){sel.push(v);el.classList.add('on');}
+      document.getElementById('btnNext').disabled=sel.length===0;
+    });
+  } else if(cur===1){
+    document.getElementById('opts').addEventListener('click',e=>{
+      const el=e.target.closest('[data-v]'); if(!el)return;
+      const v=el.dataset.v;
+      if(sel.includes(v)){sel=sel.filter(x=>x!==v);el.classList.remove('on');el.querySelector('.cc-check')?.remove();}
+      else if(sel.length<2){sel.push(v);el.classList.add('on');if(!el.querySelector('.cc-check')){const c=document.createElement('div');c.className='cc-check';c.textContent='✓';el.appendChild(c);}}
+      document.getElementById('btnNext').disabled=sel.length===0;
+    });
+  } else if(cur===2){
+    document.getElementById('mbtiSteps').addEventListener('click',e=>{
+      const el=e.target.closest('[data-dim]'); if(!el)return;
+      mbtiDims[el.dataset.dim]=el.dataset.val;
+      document.querySelectorAll(`[data-dim="${el.dataset.dim}"]`).forEach(x=>x.classList.toggle('on',x.dataset.val===el.dataset.val));
+      const r=(mbtiDims.EI||'?')+(mbtiDims.SN||'?')+(mbtiDims.TF||'?')+(mbtiDims.JP||'?');
+      document.getElementById('mbtiVal').textContent=r;
+      document.getElementById('btnNext').disabled=r.includes('?');
+    });
+  } else {
+    document.getElementById('opts').addEventListener('click',e=>{
+      const el=e.target.closest('[data-v]'); if(!el)return;
+      sel=[el.dataset.v];
+      document.querySelectorAll('[data-v]').forEach(x=>x.classList.remove('on'));
+      el.classList.add('on');
+      document.getElementById('btnNext').disabled=false;
+    });
+  }
+  document.getElementById('btnNext').addEventListener('click',()=>{
+    if(cur===2){ans.mbti=[mbtiDims.EI+mbtiDims.SN+mbtiDims.TF+mbtiDims.JP];ans.mbtiDims={...mbtiDims};}
+    else{ans[qid]=[...sel];}
+    if(cur<TOTAL-1){cur++;renderQ();}else showResult();
+  });
+  document.getElementById('btnBack')?.addEventListener('click',()=>{cur--;renderQ();});
+}
+
+// ── RESULT ───────────────────────────────────────────────
+function showResult(){
+  quizArea.style.display='none'; pgWrap.classList.remove('show');
+  const purpose=ans.purpose?.[0]||'self';
+  const isGift=purpose!=='self';
+  const crackleV=ans.crackle?.[0];
+
+  const scored=DB.map(p=>({...p,score:scoreP(p,ans)})).sort((a,b)=>b.score-a.score);
+  const top=scored.slice(0,2);
+  const also=scored.slice(2,5);
+
+  const persona=getPersona(ans.scent);
+  const smap={floral:'花香',wood:'木质',herb:'草本',ocean:'海洋',warm:'暖香',smoke:'烟熏'};
+  const scentsLabel=(ans.scent||[]).map(x=>smap[x]).join(' · ')||'—';
+  const mbtiLabel=ans.mbti?.[0]||'';
+
+  const spaceNote={
+    bedroom:'卧室/书房较小，小瓶或中瓶日常足够；想要持久壁炉声效果选 453g 款。',
+    living:'客厅/餐厅空间大，推荐壁炉系列或 610g 大瓶，扩香更显著。',
+    bath:'浴室/玄关通风快，小瓶中瓶即可，点燃 30 分钟效果明显。',
+    office:'办公室建议清新草本系小瓶，香气不宜过浓，避免影响他人。',
+  }[ans.space?.[0]]||'';
+
+  const crackleNote={
+    yes:'🔥 你是冲着噼啪声来的——壁炉系列是最佳选择，木芯燃烧声最清晰，推荐 453g 大容量款。',
+    heard:'👂 想体验壁炉声，从壁炉系列入手最好，噼啪声明显，点燃之后你会上瘾。',
+    no:'✨ Woodwick 最独特的就在这里——木芯点燃之后的噼啪声像真实壁炉。可以先从小瓶入手感受。',
+  }[crackleV]||'';
+
+  function pcHTML(p,isTop){
+    return `<div class="pcard ${isTop?'star':''}">
+      <div class="pcard-stripe" style="background:${p.stripe}"></div>
+      <div class="pcard-body">
+        <div class="pcard-top">
+          <div class="pcard-name">${p.name}<span style="font-size:11px;color:var(--smoke);margin-left:6px">${p.size}</span></div>
+          <div class="pcard-badge ${isTop?'':'alt'}">${isTop?'最推荐':'候选'}</div>
+        </div>
+        <div class="pcard-pills">${(p.scentTags||[]).map(t=>`<span class="pill">${t}</span>`).join('')}</div>
+        <div class="pcard-why">${p.why(ans)}</div>
+        <div class="pcard-meta">${p.meta||''}</div>
+      </div>
+    </div>`;
+  }
+
+  // Browse all items
+  const browseHTML=DB.map(p=>`<div class="browse-item">
+    <div class="browse-stripe" style="background:${p.stripe}"></div>
+    <div class="browse-body">
+      <div class="browse-name">${p.name} <span style="color:var(--smoke);font-size:10px">${p.size}</span></div>
+      <div class="browse-meta">${p.meta}</div>
+      <div class="browse-pills">${(p.scentTags||[]).map(t=>`<span class="pill">${t}</span>`).join('')}</div>
+    </div>
+  </div>`).join('');
+
+  resArea.innerHTML=`<div class="result">
+    <!-- PERSONA -->
+    <div class="persona-wrap">
+      <div class="persona-kicker">你的香氛人格</div>
+      <div class="persona-name">${persona.name}</div>
+      <div class="persona-desc">${persona.desc}</div>
+      <div class="persona-tags">
+        <span class="rtag">${scentsLabel}</span>
+        ${mbtiLabel?`<span class="rtag">${mbtiLabel}</span>`:''}
+      </div>
+    </div>
+
+    <!-- COUPON -->
+    <div class="coupon-wrap">
+      <div class="coupon-top">
+        <span class="coupon-fire">🕯</span>
+        <span class="coupon-title">专属优惠 · 凭截图到店领取</span>
+      </div>
+      <div class="coupon-body">
+        <div class="coupon-amount-row">
+          <span class="coupon-amount">10</span>
+          <span class="coupon-unit">元</span>
+        </div>
+        <div class="coupon-desc">凭本页截图至以下任意门店，即可享受 <strong>¥10 现金优惠</strong><br>马上把喜欢的香型带回家</div>
+        <div class="coupon-stores">
+          <div class="store-tag"><span class="store-icon">🏬</span><div class="store-name">长沙万象城</div><div class="store-sub">Woodwick 专柜</div></div>
+          <div class="store-tag"><span class="store-icon">🏬</span><div class="store-name">长沙 IFS</div><div class="store-sub">Woodwick 专柜</div></div>
+          <div class="store-tag"><span class="store-icon">🏬</span><div class="store-name">长沙荟聚</div><div class="store-sub">Woodwick 专柜</div></div>
+        </div>
+        <div class="coupon-cta">
+          <div class="coupon-cta-text">📱 截图保存 → 到店出示 → 立享 ¥10 优惠</div>
+        </div>
+        <div class="coupon-expire">⏳ 有效期：领取后一个月内使用</div>
+      </div>
+    </div>
+
+    <div class="sec-head"><span class="sec-label">最推荐</span><div class="sec-line"></div></div>
+    ${top.map(p=>pcHTML(p,true)).join('')}
+
+    <div class="sec-head"><span class="sec-label">也很适合你</span><div class="sec-line"></div></div>
+    ${also.map(p=>pcHTML(p,false)).join('')}
+
+    ${crackleNote?`<div class="sec-head"><span class="sec-label">关于噼啪声</span><div class="sec-line"></div></div>
+    <div class="crackle-box">${crackleNote}</div>`:''}
+
+    ${isGift?`<div class="sec-head"><span class="sec-label">送礼加分项</span><div class="sec-line"></div></div>
+    <div class="info-box">搭配精美包装让礼物更有仪式感：<br><br>
+      <strong>红色壁炉礼盒＋袋＋打火机</strong> — 约 ¥58<br>
+      <strong>WW 小瓶三只装黑色礼盒</strong> — 约 ¥45</div>`:''}
+
+    ${spaceNote?`<div class="sec-head"><span class="sec-label">容量参考</span><div class="sec-line"></div></div>
+    <div class="info-box">${spaceNote}</div>`:''}
+
+    <!-- SHARE -->
+    <button class="share-btn" id="btnShare">📱 保存我的香氛人格卡</button>
+
+    <!-- BROWSE ALL -->
+    <div class="sec-head" style="margin-top:24px"><span class="sec-label">看看别的</span><div class="sec-line"></div></div>
+    <div class="browse-toggle" id="browseToggle">展开全部 ${DB.length} 款香薰 ↓</div>
+    <div class="browse-grid" id="browseGrid">${browseHTML}</div>
+
+    <div class="restart-wrap"><button class="btn-restart" id="btnRestart">重新测试</button></div>
+  </div>`;
+
+  // EVENT: browse toggle
+  document.getElementById('browseToggle').addEventListener('click',function(){
+    const g=document.getElementById('browseGrid');
+    if(g.classList.contains('show')){g.classList.remove('show');this.textContent='展开全部 '+DB.length+' 款香薰 ↓';}
+    else{g.classList.add('show');this.textContent='收起 ↑';}
+  });
+
+  // EVENT: share — generate canvas card
+  document.getElementById('btnShare').addEventListener('click',()=>{
+    const c=document.createElement('canvas');
+    c.width=750;c.height=1000;
+    const ctx=c.getContext('2d');
+    // bg
+    ctx.fillStyle='#f5ede0';ctx.fillRect(0,0,750,1000);
+    // top gold bar
+    const grd=ctx.createLinearGradient(0,0,750,0);
+    grd.addColorStop(0,'#c4501a');grd.addColorStop(1,'#d4a84a');
+    ctx.fillStyle=grd;ctx.fillRect(0,0,750,6);
+    // brand
+    ctx.textAlign='center';
+    ctx.font='11px "Cormorant Garamond",serif';ctx.fillStyle='#b8832a';ctx.letterSpacing='4px';
+    ctx.fillText('WOODWICK · 香氛蜡烛',375,60);
+    // persona name
+    ctx.font='italic 42px "Cormorant Garamond",serif';ctx.fillStyle='#2c1a08';
+    ctx.fillText(persona.name,375,140);
+    // line
+    ctx.strokeStyle='rgba(184,131,42,.3)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(200,170);ctx.lineTo(550,170);ctx.stroke();
+    // desc
+    ctx.font='13px "Noto Serif SC",serif';ctx.fillStyle='#8a7060';
+    const words=persona.desc;
+    const lines=[];let line='';
+    for(let i=0;i<words.length;i++){
+      line+=words[i];
+      if(ctx.measureText(line).width>520||i===words.length-1){lines.push(line);line='';}
+    }
+    lines.forEach((l,i)=>ctx.fillText(l,375,210+i*28));
+    // tags
+    const tagY=210+lines.length*28+30;
+    ctx.font='12px "Noto Serif SC",serif';ctx.fillStyle='#b8832a';
+    ctx.fillText(scentsLabel+(mbtiLabel?' · '+mbtiLabel:''),375,tagY);
+    // recommended
+    const recY=tagY+60;
+    ctx.font='10px "Cormorant Garamond",serif';ctx.fillStyle='#b8832a';
+    ctx.fillText('— 最推荐 —',375,recY);
+    ctx.font='20px "Cormorant Garamond",serif';ctx.fillStyle='#2c1a08';
+    top.forEach((p,i)=>{
+      ctx.fillText(p.name+' · '+p.size,375,recY+35+i*36);
+    });
+    // coupon
+    const couponY=recY+35+top.length*36+40;
+    ctx.fillStyle='rgba(184,131,42,.1)';
+    ctx.fillRect(100,couponY,550,80);
+    ctx.font='14px "Noto Serif SC",serif';ctx.fillStyle='#c4501a';
+    ctx.fillText('凭此卡到店享 ¥10 优惠',375,couponY+35);
+    ctx.font='11px "Noto Serif SC",serif';ctx.fillStyle='#8a7060';
+    ctx.fillText('长沙万象城 · IFS · 荟聚  Woodwick 专柜',375,couponY+60);
+    // bottom
+    ctx.font='10px "Noto Serif SC",serif';ctx.fillStyle='#b8832a';
+    ctx.fillText('扫码测测你是什么香氛人格',375,960);
+
+    c.toBlob(blob=>{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download='我的Woodwick香氛人格.png';a.click();
+      URL.revokeObjectURL(url);
+    });
+  });
+
+  // EVENT: restart
+  document.getElementById('btnRestart').addEventListener('click',()=>{
+    cur=0;ans={};sel=[];mbtiDims={EI:'',SN:'',TF:'',JP:''};
+    resArea.innerHTML='';renderQ();
+  });
+}
+
+renderQ();
+</script>
+</body>
+</html>
